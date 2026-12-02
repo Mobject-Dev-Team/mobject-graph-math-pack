@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.1-alpha
+
+- references mobject-graph v0.20.1 (cycle times from the CPU counter). No node changes.
+
 ## v0.5.0-alpha
 
 - added support for mobject-graph v0.20.0 (async nodes). No node changes.
