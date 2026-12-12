@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.2-alpha
+
+- references mobject-graph v0.20.2 (alarm severity). No node changes.
+
 ## v0.5.1-alpha
 
 - references mobject-graph v0.20.1 (cycle times from the CPU counter). No node changes.
