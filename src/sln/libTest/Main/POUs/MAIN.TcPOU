@@ -3,6 +3,7 @@
   <POU Name="MAIN" Id="{36b36f8a-a348-0c74-3be2-6eb63b35e7db}" SpecialFunc="None">
     <Declaration><![CDATA[PROGRAM MAIN
 VAR
+	MathNodes_TestSuite : MathNodes_TestSuite;
 END_VAR
 ]]></Declaration>
     <Implementation>

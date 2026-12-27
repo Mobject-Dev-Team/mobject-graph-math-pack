@@ -19,7 +19,7 @@
     <Company>mobject</Company>
     <Released>false</Released>
     <Title>mobject-graph-math-pack</Title>
-    <ProjectVersion>0.5.5</ProjectVersion>
+    <ProjectVersion>0.5.6</ProjectVersion>
     <DefaultNamespace>mobject-graph-math-pack</DefaultNamespace>
     <Placeholder>mobject-graph-math-pack</Placeholder>
     <Author>mobject dev team</Author>
@@ -36,12 +36,14 @@
     </SelectedLibraryCategories>
   </PropertyGroup>
   <ItemGroup>
-    <LibraryReference Include="mobject-core,0.10.3,mobject">
+    <PlaceholderReference Include="mobject-core">
+      <DefaultResolution>mobject-core, 0.10.4 (mobject)</DefaultResolution>
       <Namespace>mobject_core</Namespace>
-    </LibraryReference>
-    <LibraryReference Include="mobject-graph,0.20.5,mobject">
+    </PlaceholderReference>
+    <PlaceholderReference Include="mobject-graph">
+      <DefaultResolution>mobject-graph, 0.20.6 (mobject)</DefaultResolution>
       <Namespace>mobject_graph</Namespace>
-    </LibraryReference>
+    </PlaceholderReference>
   </ItemGroup>
   <ItemGroup>
     <PlaceholderReference Include="Tc2_Math">
@@ -66,6 +68,7 @@
     </PlaceholderReference>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="TcLib" />
     <Folder Include="Advanced\Nodes" />
     <Folder Include="Advanced\Nodes\ABS" />
     <Folder Include="Advanced\Nodes\ATAN2" />
@@ -120,6 +123,12 @@
     <Folder Include="Selection\Nodes\SEL" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="TcLib\TcLibRequires.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TcLib\TcLibVersion.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="Advanced\Nodes\ABS\ABS_BYTE.TcPOU">
       <SubType>Code</SubType>
     </Compile>

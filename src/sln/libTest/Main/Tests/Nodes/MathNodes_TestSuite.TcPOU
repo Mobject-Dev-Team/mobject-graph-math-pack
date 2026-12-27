@@ -1,0 +1,260 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.28">
+  <POU Name="MathNodes_TestSuite" Id="{18a7843c-b39d-46d1-9263-bae67da674f9}" SpecialFunc="None">
+    <Declaration><![CDATA[// At least one node from each part of the math pack, each run in a small graph through the real graph
+// executor. It shows the pack registers and runs with the installed mobject-graph, not that every node is right.
+FUNCTION_BLOCK MathNodes_TestSuite EXTENDS TcUnit.FB_TestSuite
+VAR
+	framework : GraphFramework;
+	iecDatatypesPack : IecDatatypesPack;
+	mathPack : MathPack;
+	ran : BOOL;
+	addGfb : TestGraphFunctionBlock;
+	divGfb : TestGraphFunctionBlock;
+	sqrtGfb : TestGraphFunctionBlock;
+	atan2Gfb : TestGraphFunctionBlock;
+	greaterThanGfb : TestGraphFunctionBlock;
+	equalGfb : TestGraphFunctionBlock;
+	andGfb : TestGraphFunctionBlock;
+	maxGfb : TestGraphFunctionBlock;
+	selGfb : TestGraphFunctionBlock;
+	piGfb : TestGraphFunctionBlock;
+	addFeedsSqrtGfb : TestGraphFunctionBlock;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT ran THEN
+	framework.Install(iecDatatypesPack);
+	framework.Install(mathPack);
+	TestAdd();
+	TestDiv();
+	TestSqrt();
+	TestAtan2();
+	TestGreaterThan();
+	TestEqual();
+	TestAnd();
+	TestMax();
+	TestSel();
+	TestPi();
+	TestAddFeedsSqrt();
+	ran := TRUE;
+END_IF]]></ST>
+    </Implementation>
+    <Method Name="TryDeployJson" Id="{7ae8dae7-9799-4e44-973c-e1641cde1fcf}">
+      <Declaration><![CDATA[METHOD TryDeployJson : BOOL
+VAR_INPUT
+	GraphFunctionBlock : I_GraphFunctionBlock;
+	Json : REFERENCE TO STRING;
+	Hash : T_MAXSTRING;
+END_VAR
+VAR
+	deployment : I_GraphFunctionBlockDeployment;
+	deserializer : JsonDeserializer;
+	feedback : DeserializerFeedback;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[deployment := GraphFunctionBlock.CreateDeployment(Hash);
+IF deployment = 0 THEN
+	RETURN;
+END_IF
+IF NOT deserializer.TryLoad(Json) OR_ELSE NOT deployment.TryDeserializeFrom(deserializer, feedback) THEN
+	deployment.Dispose();
+	RETURN;
+END_IF
+IF NOT GraphFunctionBlock.TryDeploy(deployment) THEN
+	deployment.Dispose();
+	RETURN;
+END_IF
+TryDeployJson := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestAdd" Id="{4ae319ed-5ba8-4deb-9e68-639e72946a15}">
+      <Declaration><![CDATA[METHOD TestAdd
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestAdd');
+framework.RegisterFunctionBlock(addGfb);
+json := '{"uuid":"add","nodes":[{"type":"Math/Core/ADD/ADD_LREAL","id":"n","order":0}],"links":[],"bindings":[{"port":"f1","direction":"input","nodeId":"n","nodeInput":"in1"},{"port":"f2","direction":"input","nodeId":"n","nodeInput":"in2"},{"port":"fOut","direction":"output","nodeId":"n","nodeOutput":"out"}]}';
+AssertTrue(Condition := TryDeployJson(addGfb, json, 'hash-Add'), Message := 'the graph was not deployed');
+addGfb(f1 := 2.5, f2 := 4.0);
+AssertEquals_LREAL(Expected := 6.5, Actual := addGfb.fOut, Delta := 0.000001, Message := 'wrong result for f1 := 2.5, f2 := 4.0');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestDiv" Id="{838e4d44-2228-41a6-9e55-20a00ad2e247}">
+      <Declaration><![CDATA[METHOD TestDiv
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestDiv');
+framework.RegisterFunctionBlock(divGfb);
+json := '{"uuid":"div","nodes":[{"type":"Math/Core/DIV/DIV_LREAL","id":"n","order":0}],"links":[],"bindings":[{"port":"f1","direction":"input","nodeId":"n","nodeInput":"in1"},{"port":"f2","direction":"input","nodeId":"n","nodeInput":"in2"},{"port":"fOut","direction":"output","nodeId":"n","nodeOutput":"out"},{"port":"bOut","direction":"output","nodeId":"n","nodeOutput":"div0"}]}';
+AssertTrue(Condition := TryDeployJson(divGfb, json, 'hash-Div'), Message := 'the graph was not deployed');
+divGfb(f1 := 9.0, f2 := 2.0);
+AssertEquals_LREAL(Expected := 4.5, Actual := divGfb.fOut, Delta := 0.000001, Message := 'wrong result for f1 := 9.0, f2 := 2.0');
+AssertEquals_BOOL(Expected := FALSE, Actual := divGfb.bOut, Message := 'wrong result for f1 := 9.0, f2 := 2.0');
+divGfb(f1 := 9.0, f2 := 0.0);
+AssertEquals_BOOL(Expected := TRUE, Actual := divGfb.bOut, Message := 'wrong result for f1 := 9.0, f2 := 0.0');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestSqrt" Id="{f4956209-24d7-48ac-aa97-2be74cf8ead4}">
+      <Declaration><![CDATA[METHOD TestSqrt
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestSqrt');
+framework.RegisterFunctionBlock(sqrtGfb);
+json := '{"uuid":"sqrt","nodes":[{"type":"Math/Advanced/SQRT/SQRT_LREAL","id":"n","order":0}],"links":[],"bindings":[{"port":"f1","direction":"input","nodeId":"n","nodeInput":"in"},{"port":"fOut","direction":"output","nodeId":"n","nodeOutput":"out"}]}';
+AssertTrue(Condition := TryDeployJson(sqrtGfb, json, 'hash-Sqrt'), Message := 'the graph was not deployed');
+sqrtGfb(f1 := 16.0);
+AssertEquals_LREAL(Expected := 4.0, Actual := sqrtGfb.fOut, Delta := 0.000001, Message := 'wrong result for f1 := 16.0');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestAtan2" Id="{66393837-d759-4b72-9a48-1c572de92439}">
+      <Declaration><![CDATA[METHOD TestAtan2
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestAtan2');
+framework.RegisterFunctionBlock(atan2Gfb);
+json := '{"uuid":"atan2","nodes":[{"type":"Math/Advanced/ATAN2/ATAN2_LREAL","id":"n","order":0}],"links":[],"bindings":[{"port":"f1","direction":"input","nodeId":"n","nodeInput":"y"},{"port":"f2","direction":"input","nodeId":"n","nodeInput":"x"},{"port":"fOut","direction":"output","nodeId":"n","nodeOutput":"out"}]}';
+AssertTrue(Condition := TryDeployJson(atan2Gfb, json, 'hash-Atan2'), Message := 'the graph was not deployed');
+atan2Gfb(f1 := 1.0, f2 := 0.0);
+AssertEquals_LREAL(Expected := 1.5707963267948966, Actual := atan2Gfb.fOut, Delta := 0.000001, Message := 'wrong result for f1 := 1.0, f2 := 0.0');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestGreaterThan" Id="{7d9a3ea2-4e03-45b9-a057-f257a29fcd3d}">
+      <Declaration><![CDATA[METHOD TestGreaterThan
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestGreaterThan');
+framework.RegisterFunctionBlock(greaterThanGfb);
+json := '{"uuid":"gt","nodes":[{"type":"Math/Comparison/GT/GT_LREAL","id":"n","order":0}],"links":[],"bindings":[{"port":"f1","direction":"input","nodeId":"n","nodeInput":"in1"},{"port":"f2","direction":"input","nodeId":"n","nodeInput":"in2"},{"port":"bOut","direction":"output","nodeId":"n","nodeOutput":"out"}]}';
+AssertTrue(Condition := TryDeployJson(greaterThanGfb, json, 'hash-GreaterThan'), Message := 'the graph was not deployed');
+greaterThanGfb(f1 := 3.0, f2 := 2.0);
+AssertEquals_BOOL(Expected := TRUE, Actual := greaterThanGfb.bOut, Message := 'wrong result for f1 := 3.0, f2 := 2.0');
+greaterThanGfb(f1 := 2.0, f2 := 3.0);
+AssertEquals_BOOL(Expected := FALSE, Actual := greaterThanGfb.bOut, Message := 'wrong result for f1 := 2.0, f2 := 3.0');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestEqual" Id="{97a18214-d014-4c33-8715-3c50bc3e5a3a}">
+      <Declaration><![CDATA[METHOD TestEqual
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestEqual');
+framework.RegisterFunctionBlock(equalGfb);
+json := '{"uuid":"eq","nodes":[{"type":"Math/Comparison/EQ/EQ_LREAL","id":"n","order":0}],"links":[],"bindings":[{"port":"f1","direction":"input","nodeId":"n","nodeInput":"in1"},{"port":"f2","direction":"input","nodeId":"n","nodeInput":"in2"},{"port":"bOut","direction":"output","nodeId":"n","nodeOutput":"out"}]}';
+AssertTrue(Condition := TryDeployJson(equalGfb, json, 'hash-Equal'), Message := 'the graph was not deployed');
+equalGfb(f1 := 3.0, f2 := 3.0);
+AssertEquals_BOOL(Expected := TRUE, Actual := equalGfb.bOut, Message := 'wrong result for f1 := 3.0, f2 := 3.0');
+equalGfb(f1 := 2.0, f2 := 3.0);
+AssertEquals_BOOL(Expected := FALSE, Actual := equalGfb.bOut, Message := 'wrong result for f1 := 2.0, f2 := 3.0');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestAnd" Id="{264421ad-fbf6-4e1f-a675-50aab6c411be}">
+      <Declaration><![CDATA[METHOD TestAnd
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestAnd');
+framework.RegisterFunctionBlock(andGfb);
+json := '{"uuid":"and","nodes":[{"type":"Math/Logic/AND/AND_BOOL","id":"n","order":0}],"links":[],"bindings":[{"port":"b1","direction":"input","nodeId":"n","nodeInput":"in1"},{"port":"b2","direction":"input","nodeId":"n","nodeInput":"in2"},{"port":"bOut","direction":"output","nodeId":"n","nodeOutput":"out"}]}';
+AssertTrue(Condition := TryDeployJson(andGfb, json, 'hash-And'), Message := 'the graph was not deployed');
+andGfb(b1 := TRUE, b2 := TRUE);
+AssertEquals_BOOL(Expected := TRUE, Actual := andGfb.bOut, Message := 'wrong result for b1 := TRUE, b2 := TRUE');
+andGfb(b1 := TRUE, b2 := FALSE);
+AssertEquals_BOOL(Expected := FALSE, Actual := andGfb.bOut, Message := 'wrong result for b1 := TRUE, b2 := FALSE');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestMax" Id="{43e93cd6-c766-4568-9e8a-73b10d3bfa15}">
+      <Declaration><![CDATA[METHOD TestMax
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestMax');
+framework.RegisterFunctionBlock(maxGfb);
+json := '{"uuid":"max","nodes":[{"type":"Math/Selection/MAX/MAX_LREAL","id":"n","order":0}],"links":[],"bindings":[{"port":"f1","direction":"input","nodeId":"n","nodeInput":"in1"},{"port":"f2","direction":"input","nodeId":"n","nodeInput":"in2"},{"port":"fOut","direction":"output","nodeId":"n","nodeOutput":"out"}]}';
+AssertTrue(Condition := TryDeployJson(maxGfb, json, 'hash-Max'), Message := 'the graph was not deployed');
+maxGfb(f1 := -3.0, f2 := 7.0);
+AssertEquals_LREAL(Expected := 7.0, Actual := maxGfb.fOut, Delta := 0.000001, Message := 'wrong result for f1 := -3.0, f2 := 7.0');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestSel" Id="{8a50f657-5afe-433c-82df-96ed7b8c8217}">
+      <Declaration><![CDATA[METHOD TestSel
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestSel');
+framework.RegisterFunctionBlock(selGfb);
+json := '{"uuid":"sel","nodes":[{"type":"Math/Selection/SEL/SEL_LREAL","id":"n","order":0}],"links":[],"bindings":[{"port":"b1","direction":"input","nodeId":"n","nodeInput":"g"},{"port":"f1","direction":"input","nodeId":"n","nodeInput":"in1"},{"port":"f2","direction":"input","nodeId":"n","nodeInput":"in2"},{"port":"fOut","direction":"output","nodeId":"n","nodeOutput":"out"}]}';
+AssertTrue(Condition := TryDeployJson(selGfb, json, 'hash-Sel'), Message := 'the graph was not deployed');
+selGfb(b1 := FALSE, f1 := 1.0, f2 := 2.0);
+AssertEquals_LREAL(Expected := 1.0, Actual := selGfb.fOut, Delta := 0.000001, Message := 'wrong result for b1 := FALSE, f1 := 1.0, f2 := 2.0');
+selGfb(b1 := TRUE, f1 := 1.0, f2 := 2.0);
+AssertEquals_LREAL(Expected := 2.0, Actual := selGfb.fOut, Delta := 0.000001, Message := 'wrong result for b1 := TRUE, f1 := 1.0, f2 := 2.0');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestPi" Id="{9b65c419-cccb-4de1-b19d-1f8492355fc7}">
+      <Declaration><![CDATA[METHOD TestPi
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestPi');
+framework.RegisterFunctionBlock(piGfb);
+json := '{"uuid":"pi","nodes":[{"type":"Math/Constants/PI/PI_LREAL","id":"n","order":0}],"links":[],"bindings":[{"port":"fOut","direction":"output","nodeId":"n","nodeOutput":"pi"}]}';
+AssertTrue(Condition := TryDeployJson(piGfb, json, 'hash-Pi'), Message := 'the graph was not deployed');
+piGfb();
+AssertEquals_LREAL(Expected := 3.141592653589793, Actual := piGfb.fOut, Delta := 0.000001, Message := 'wrong result for ');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TestAddFeedsSqrt" Id="{0458aa9c-28c8-4b13-a576-5860eb554384}">
+      <Declaration><![CDATA[METHOD TestAddFeedsSqrt
+VAR
+	json : STRING(2000);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TEST('TestAddFeedsSqrt');
+framework.RegisterFunctionBlock(addFeedsSqrtGfb);
+json := '{"uuid":"chain","nodes":[{"type":"Math/Core/ADD/ADD_LREAL","id":"n","order":0},{"type":"Math/Advanced/SQRT/SQRT_LREAL","id":"m","order":1}],"links":[["l1","n","out","m","in","LREAL"]],"bindings":[{"port":"f1","direction":"input","nodeId":"n","nodeInput":"in1"},{"port":"f2","direction":"input","nodeId":"n","nodeInput":"in2"},{"port":"fOut","direction":"output","nodeId":"m","nodeOutput":"out"}]}';
+AssertTrue(Condition := TryDeployJson(addFeedsSqrtGfb, json, 'hash-AddFeedsSqrt'), Message := 'the graph was not deployed');
+addFeedsSqrtGfb(f1 := 9.0, f2 := 16.0);
+AssertEquals_LREAL(Expected := 5.0, Actual := addFeedsSqrtGfb.fOut, Delta := 0.000001, Message := 'wrong result for f1 := 9.0, f2 := 16.0');
+TEST_FINISHED();]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

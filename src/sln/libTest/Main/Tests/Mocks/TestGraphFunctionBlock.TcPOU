@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.28">
+  <POU Name="TestGraphFunctionBlock" Id="{de1ea109-1527-4974-a065-d71c98453f77}" SpecialFunc="None">
+    <Declaration><![CDATA[// A graph function block with two LREAL and two BOOL inputs, to run a math node through the real
+// graph executor (same idea as the one in mobject-graph's and plc-pack's libTest).
+FUNCTION_BLOCK TestGraphFunctionBlock EXTENDS GraphFunctionBlock
+VAR_INPUT
+	f1 : LREAL;
+	f2 : LREAL;
+	b1 : BOOL;
+	b2 : BOOL;
+END_VAR
+VAR_OUTPUT
+	fOut : LREAL;
+	bOut : BOOL;
+END_VAR
+VAR
+	_f1 : _LREAL(0.0);
+	_f2 : _LREAL(0.0);
+	_b1 : _BOOL(FALSE);
+	_b2 : _BOOL(FALSE);
+	_fOut : _LREAL(-999.0);
+	_bOut : _BOOL(FALSE);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[_f1.Value := f1;
+_f2.Value := f2;
+_b1.Value := b1;
+_b2.Value := b2;
+
+SUPER^();
+
+fOut := _fOut.Value;
+bOut := _bOut.Value;]]></ST>
+    </Implementation>
+    <Property Name="ClassName" Id="{0b69985a-aa93-4894-bd91-c75f709556a9}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ClassName : T_MAXSTRING]]></Declaration>
+      <Get Name="Get" Id="{7ca366d5-b584-40b2-abd5-4216e8b66cd4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ClassName := 'TestGraphFunctionBlock';]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="DefinePorts" Id="{464cac23-a893-4fb0-86ed-baeb6b7e7018}">
+      <Declaration><![CDATA[METHOD PROTECTED DefinePorts
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AddInput('f1', _f1);
+AddInput('f2', _f2);
+AddInput('b1', _b1);
+AddInput('b2', _b2);
+AddOutput('fOut', _fOut);
+AddOutput('bOut', _bOut);]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>
