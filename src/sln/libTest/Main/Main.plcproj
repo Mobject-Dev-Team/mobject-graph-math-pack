@@ -25,10 +25,18 @@
     <Compile Include="POUs\MAIN.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="Tests\Mocks\TestGraphFunctionBlock.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Tests\Nodes\MathNodes_TestSuite.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="POUs" />
     <Folder Include="Tests" />
+    <Folder Include="Tests\Mocks" />
+    <Folder Include="Tests\Nodes" />
   </ItemGroup>
   <ItemGroup>
     <PlaceholderReference Include="Tc2_Standard">
@@ -59,12 +67,18 @@
     </PlaceholderReference>
   </ItemGroup>
   <ItemGroup>
-    <LibraryReference Include="mobject-core,0.9.0,mobject">
+    <PlaceholderReference Include="mobject-core">
+      <DefaultResolution>mobject-core, * (mobject)</DefaultResolution>
       <Namespace>mobject_core</Namespace>
-    </LibraryReference>
-    <LibraryReference Include="mobject-graph-math-pack,0.2.0,mobject">
+    </PlaceholderReference>
+    <PlaceholderReference Include="mobject-graph">
+      <DefaultResolution>mobject-graph, * (mobject)</DefaultResolution>
+      <Namespace>mobject_graph</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="mobject-graph-math-pack">
+      <DefaultResolution>mobject-graph-math-pack, * (mobject)</DefaultResolution>
       <Namespace>mobject_graph_math_pack</Namespace>
-    </LibraryReference>
+    </PlaceholderReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="Main.tmc">

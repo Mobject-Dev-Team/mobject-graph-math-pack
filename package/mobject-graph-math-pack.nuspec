@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TcPkg package for the mobject-graph-math-pack library. Publish-TcLib sets the version and dependencies when it packs. -->
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>Mobject.TwinCAT.Lib.Graph.MathPack</id>
+    <version>0.5.6</version>
+    <title>mobject-graph-math-pack</title>
+    <authors>mobject dev team</authors>
+    <projectUrl>https://github.com/Mobject-Dev-Team/mobject-graph-math-pack</projectUrl>
+    <copyright>Copyright (c) 2025 benhar-dev</copyright>
+    <licenseUrl>https://github.com/Mobject-Dev-Team/mobject-graph-math-pack/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <tags>CategoryMobject VariantXAE AllowMultipleVersions InstallationLevel1</tags>
+    <description>Math nodes for mobject-graph.</description>
+    <releaseNotes>https://github.com/Mobject-Dev-Team/mobject-graph-math-pack/blob/main/docs/changelog.md</releaseNotes>
+    <dependencies />
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+    <file src="library\**" target="tools\library" />
+  </files>
+</package>
